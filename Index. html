@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DNA Sequence Analyser</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f6fc;
+    color: #1b2d5b;
+    min-height: 100vh;
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(135deg, #142448, #263e75);
+    color: white;
+    padding: 35px 8%;
+    position: relative;
+    overflow: hidden;
+}
+
+header::after {
+    content: "🧬";
+    position: absolute;
+    right: 10%;
+    top: 5px;
+    font-size: 120px;
+    opacity: 0.15;
+}
+
+.brand {
+    color: #f5a44b;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+header h1 {
+    font-size: 36px;
+    margin: 15px 0 10px;
+}
+
+header p {
+    color: #d3dcf0;
+    font-size: 16px;
+}
+
+/* MAIN */
+.container {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.section {
+    background: white;
+    padding: 28px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 25px rgba(27,45,91,0.06);
+}
+
+.section h2 {
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: #77839a;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 110px;
+    border: 2px solid #e1e7f0;
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 17px;
+    font-family: monospace;
+    resize: vertical;
+    outline: none;
+    transition: 0.3s;
+}
+
+textarea:focus {
+    border-color: #e8511a;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 24px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+.analyse {
+    background: #e8511a;
+    color: white;
+}
+
+.analyse:hover {
+    background: #c83d0d;
+    transform: translateY(-2px);
+}
+
+.clear {
+    background: #e9eef7;
+    color: #1b2d5b;
+    margin-left: 8px;
+}
+
+.message {
+    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.error {
+    color: #dc3545;
+}
+
+.success {
+    color: #169b62;
+}
+
+/* RESULTS */
+#results {
+    display: none;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.stat-card {
+    background: #f5f7fc;
+    border-radius: 12px;
+    padding: 22px;
+    text-align: center;
+    border: 1px solid #e8edf5;
+}
+
+.stat-card h3 {
+    color: #77839a;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card .number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #1b2d5b;
+}
+
+.stat-card small {
+    color: #8993a6;
+}
+
+/* NUCLEOTIDES */
+.bases {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.base-card {
+    border-radius: 12px;
+    padding: 20px 10px;
+    text-align: center;
+    color: white;
+}
+
+.base-card h3 {
+    font-size: 28px;
+}
+
+.base-card p {
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.A { background: #e76f51; }
+.T { background: #457b9d; }
+.G { background: #2a9d8f; }
+.C { background: #8b6bc1; }
+
+/* GC CONTENT */
+.gc-layout {
+    display: flex;
+    align-items: center;
+    gap: 35px;
+    flex-wrap: wrap;
+}
+
+.gc-circle {
+    width: 145px;
+    height: 145px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(#e8511a 0%, #e9edf5 0%);
+    position: relative;
+    flex-shrink: 0;
+}
+
+.gc-circle::before {
+    content: "";
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    background: white;
+    border-radius: 50%;
+}
+
+.gc-circle span {
+    position: relative;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.gc-info p {
+    color: #77839a;
+    line-height: 1.8;
+}
+
+/* SEQUENCE */
+.sequence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 15px;
+    line-height: 1;
+}
+
+.nucleotide {
+    padding: 9px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-weight: bold;
+    color: white;
+    font-size: 14px;
+}
+
+.complement-box {
+    background: #f5f7fc;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 15px;
+    word-break: break-all;
+    font-family: monospace;
+    font-size: 17px;
+    line-height: 2;
+}
+
+.copy {
+    background: #1b2d5b;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8791a4;
+    font-size: 13px;
+}
+
+@media(max-width:650px) {
+    header h1 { font-size: 27px; }
+    .stats { grid-template-columns: 1fr; }
+    .bases { grid-template-columns: repeat(2, 1fr); }
+    .section { padding: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">CODINGBUDS • SCIENCE PROJECT</div>
+    <h1>🧬 DNA Sequence Analyser</h1>
+    <p>Explore DNA. Decode sequences. Discover the science of life.</p>
+</header>
+
+<div class="container">
+
+    <div class="section">
+        <h2>01. Enter Your DNA Sequence</h2>
+        <p class="subtitle">
+            Enter a DNA sequence containing only A, T, G and C.
+        </p>
+
+        <textarea id="dnaInput"
+        placeholder="Example: ATGCGTACGTTAGC"></textarea>
+
+        <button class="analyse" onclick="analyseDNA()">
+            Analyse DNA →
+        </button>
+
+        <button class="clear" onclick="clearAll()">
+            Clear
+        </button>
+
+        <div id="message" class="message"></div>
+    </div>
+
+    <div id="results">
+
+        <div class="section">
+            <h2>02. Analysis Overview</h2>
+            <p class="subtitle">Your DNA sequence statistics</p>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>DNA LENGTH</h3>
+                    <div class="number" id="length">0</div>
+                    <small>Nucleotides</small>
+                </div>
+
+                <div class="stat-card">
+                    <h3>GC CONTENT</h3>
+                    <div class="number" id="gcValue">0%</div>
+                    <small>GC Percentage</small>
+                </div>
+
+                <div class="stat-card">
+                    <h3>VALIDATION</h3>
+                    <div class="number" style="color:#169b62">✓</div>
+                    <small>Valid DNA Sequence</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>03. Nucleotide Composition</h2>
+            <p class="subtitle">
+                Number of each nitrogenous base in your DNA.
+            </p>
+
+            <div class="bases">
+                <div class="base-card A">
+                    <h3>A</h3>
+                    <p>Adenine</p>
+                    <h2 id="countA">0</h2>
+                </div>
+
+                <div class="base-card T">
+                    <h3>T</h3>
+                    <p>Thymine</p>
+                    <h2 id="countT">0</h2>
+                </div>
+
+                <div class="base-card G">
+                    <h3>G</h3>
+                    <p>Guanine</p>
+                    <h2 id="countG">0</h2>
+                </div>
+
+                <div class="base-card C">
+                    <h3>C</h3>
+                    <p>Cytosine</p>
+                    <h2 id="countC">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>04. GC Content Analysis</h2>
+            <p class="subtitle">
+                Percentage of Guanine and Cytosine in the sequence.
+            </p>
+
+            <div class="gc-layout">
+                <div class="gc-circle" id="gcCircle">
+                    <span id="gcCircleText">0%</span>
+                </div>
+
+                <div class="gc-info">
+                    <h2 id="gcHeading">0% GC Content</h2>
+                    <p>
+                        GC content represents the percentage of
+                        Guanine (G) and Cytosine (C) bases
+                        in your DNA sequence.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>05. DNA Sequence Visualisation</h2>
+            <p class="subtitle">
+                Each nucleotide is represented by a different colour.
+            </p>
+
+            <div class="sequence" id="visualSequence"></div>
+        </div>
+
+        <div class="section">
+            <h2>06. Complementary DNA</h2>
+            <p class="subtitle">
+                DNA base pairing: A ↔ T and G ↔ C.
+            </p>
+
+            <div class="complement-box" id="complement"></div>
+
+            <button class="copy" onclick="copyComplement()">
+                Copy Complement
+            </button>
+            <span id="copyMessage"></span>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 CodingBuds | Learn Coding • Build Ideas • Explore Science
+</footer>
+
+<script>
+
+function analyseDNA() {
+
+    let dna = document.getElementById("dnaInput")
+        .value.toUpperCase().replace(/\s/g, "");
+
+    let message = document.getElementById("message");
+    let results = document.getElementById("results");
+
+    results.style.display = "none";
+
+    if (dna.length === 0) {
+        message.className = "message error";
+        message.innerText = "Please enter a DNA sequence!";
+        return;
+    }
+
+    let validBases = ["A", "T", "G", "C"];
+
+    for (let base of dna) {
+        if (!validBases.includes(base)) {
+            message.className = "message error";
+            message.innerText =
+                "Invalid DNA! Only A, T, G and C are allowed.";
+            return;
+        }
+    }
+
+    // Count nucleotides
+    let ca = 0, ct = 0, cg = 0, cc = 0;
+    let complement = "";
+
+    for (let base of dna) {
+
+        if (base === "A") {
+            ca++;
+            complement += "T";
+        }
+        else if (base === "T") {
+            ct++;
+            complement += "A";
+        }
+        else if (base === "G") {
+            cg++;
+            complement += "C";
+        }
+        else if (base === "C") {
+            cc++;
+            complement += "G";
+        }
+    }
+
+    // Calculate length and GC content
+    let total = dna.length;
+    let gc = ((cg + cc) / total) * 100;
+    let percentage = gc.toFixed(2);
+
+    // Display statistics
+    document.getElementById("length").innerText = total;
+    document.getElementById("gcValue").innerText =
+        percentage + "%";
+
+    document.getElementById("countA").innerText = ca;
+    document.getElementById("countT").innerText = ct;
+    document.getElementById("countG").innerText = cg;
+    document.getElementById("countC").innerText = cc;
+
+    // GC circular chart
+    document.getElementById("gcCircle").style.background =
+        `conic-gradient(#e8511a ${gc}%, #e9edf5 ${gc}%)`;
+
+    document.getElementById("gcCircleText").innerText =
+        percentage + "%";
+
+    document.getElementById("gcHeading").innerText =
+        percentage + "% GC Content";
+
+    // Complementary DNA
+    document.getElementById("complement").innerText =
+        complement;
+
+    // Visual DNA sequence
+    let visual = "";
+
+    for (let base of dna) {
+        visual += `<span class="nucleotide ${base}">${base}</span>`;
+    }
+
+    document.getElementById("visualSequence").innerHTML =
+        visual;
+
+    message.className = "message success";
+    message.innerText =
+        "✓ Valid DNA Sequence! Analysis completed successfully.";
+
+    results.style.display = "block";
+
+}
+
+function clearAll() {
+
+    document.getElementById("dnaInput").value = "";
+    document.getElementById("message").innerText = "";
+    document.getElementById("results").style.display = "none";
+    document.getElementById("copyMessage").innerText = "";
+
+}
+
+function copyComplement() {
+
+    let complement =
+        document.getElementById("complement").innerText;
+
+    navigator.clipboard.writeText(complement)
+        .then(() => {
+            document.getElementById("copyMessage").innerText =
+                " ✓ Copied!";
+        })
+        .catch(() => {
+            document.getElementById("copyMessage").innerText =
+                " Please select and copy the sequence.";
+        });
+
+}
+
+</script>
+
+</body>
+</html>
+
+
+
+
